@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏥 Medical Health Assistant</title>
+    <style>
+        /* iOS 26 Glass Effect Theme */
+        :root {
+            --glass-fill: rgba(255, 255, 255, 0.18);
+            --glass-rim: rgba(255, 255, 255, 0.35);
+            --tint-mint: rgba(168, 237, 234, 0.1);
+            --tint-rose: rgba(254, 214, 227, 0.1);
+            --page-bg: radial-gradient(circle at 30% 20%, #dbeafe 0%, #f3e8ff 40%, #fce7f3 100%);
+            --shadow-soft: rgba(0, 0, 0, 0.15);
+            --text-contrast: rgba(0, 0, 0, 0.9);
+            --radius-lg: 28px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--page-bg);
+            color: var(--text-contrast);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            background: radial-gradient(circle at 30% 20%, rgba(219, 234, 254, 0.4), rgba(243, 232, 255, 0.3)), var(--glass-fill);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid var(--glass-rim);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 25px 50px -12px var(--shadow-soft), inset 0 1px 0 var(--glass-rim);
+            padding: 2rem;
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+        
+        .main-content {
+            background: radial-gradient(circle at 50% 0%, var(--tint-mint), var(--tint-rose)), var(--glass-fill);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid var(--glass-rim);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 25px 50px -12px var(--shadow-soft), inset 0 1px 0 var(--glass-rim);
+            padding: 2rem;
+            min-height: 80vh;
+        }
+        
+        .glass-card {
+            background: radial-gradient(circle at 50% 0%, var(--tint-mint), var(--tint-rose)), rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid var(--glass-rim);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 25px 50px -12px var(--shadow-soft), inset 0 1px 0 var(--glass-rim);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            transition: var(--transition);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 32px 64px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .chat-container {
+            max-height: 60vh;
+            overflow-y: auto;
+            margin: 2rem 0;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-rim);
+        }
+        
+        .message {
+            margin: 1rem 0;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid var(--glass-rim);
+        }
+        
+        .user-message {
+            background: radial-gradient(circle at 50% 0%, rgba(79, 70, 229, 0.25), rgba(99, 102, 241, 0.2)), rgba(255, 255, 255, 0.25);
+            margin-left: 20%;
+            font-weight: 600;
+        }
+        
+        .assistant-message {
+            background: radial-gradient(circle at 50% 0%, var(--tint-mint), var(--tint-rose)), rgba(255, 255, 255, 0.25);
+            margin-right: 20%;
+            font-weight: 500;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: radial-gradient(circle at 50% 0%, var(--tint-mint), var(--tint-rose)), rgba(255, 255, 255, 0.25);
+            border: 2px solid var(--glass-rim);
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            color: var(--text-contrast);
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: rgba(79, 70, 229, 0.8);
+            box-shadow: 0 32px 64px -12px rgba(0, 0, 0, 0.25), 0 0 0 4px rgba(79, 70, 229, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .send-btn {
+            padding: 1rem 2rem;
+            background: radial-gradient(circle at 50% 0%, rgba(79, 70, 229, 0.3), rgba(99, 102, 241, 0.2)), rgba(255, 255, 255, 0.25);
+            border: 1px solid var(--glass-rim);
+            border-radius: var(--radius-lg);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            color: var(--text-contrast);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .send-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 32px 64px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .health-topic {
+            padding: 0.5rem 0;
+            color: var(--text-contrast);
+            font-weight: 500;
+        }
+        
+        .emergency-section {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: var(--radius-lg);
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: var(--text-contrast);
+            opacity: 0.8;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+                gap: 1rem;
+            }
+            
+            .sidebar {
+                position: static;
+            }
+            
+            .user-message, .assistant-message {
+                margin-left: 0;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>🏥 Health Topics</h2>
+            <div class="health-topic">🩺 General Health</div>
+            <div class="health-topic">🍎 Nutrition & Diet</div>
+            <div class="health-topic">🧠 Mental Health</div>
+            <div class="health-topic">💪 Exercise & Fitness</div>
+            <div class="health-topic">🤒 Common Illnesses</div>
+            <div class="health-topic">🚨 Emergency Care</div>
+            <div class="health-topic">🩹 First Aid</div>
+            <div class="health-topic">👩‍⚕️ Women's Health</div>
+            <div class="health-topic">💊 Medications</div>
+            <div class="health-topic">😴 Sleep Health</div>
+            <div class="health-topic">🫄 Digestive Health</div>
+            <div class="health-topic">🫁 Respiratory Health</div>
+            <div class="health-topic">🧴 Skin Conditions</div>
+            <div class="health-topic">👁️ Eye Health</div>
+            <div class="health-topic">🦴 Pain Management</div>
+            <div class="health-topic">🧠 Neurological Health</div>
+            
+            <div class="emergency-section">
+                <h3>🚨 Emergency Contacts (India)</h3>
+                <p><strong>Call 102</strong> - Ambulance Services</p>
+                <p><strong>Call 108</strong> - Emergency Medical Services</p>
+                <p><strong>Call 100</strong> - Police Emergency</p>
+                <p><strong>Call 101</strong> - Fire Emergency</p>
+                <p><strong>Call 1075</strong> - Mental Health Helpline</p>
+                <p><strong>Call 104</strong> - Medical Helpline</p>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <h1 class="title">🏥 Medical Health Assistant</h1>
+            <p class="subtitle">Your AI-powered health companion with professional medical guidance</p>
+            
+            <div class="glass-card">
+                <h3>👋 Welcome to your Medical Health Assistant!</h3>
+                <p>I'm here to provide general health information and guidance. I can help with:</p>
+                <ul>
+                    <li>🩺 Symptom assessment and general advice</li>
+                    <li>🍎 Nutrition and lifestyle recommendations</li>
+                    <li>🧠 Mental health and wellness tips</li>
+                    <li>💪 Exercise and fitness guidance</li>
+                    <li>🚨 Emergency care information</li>
+                </ul>
+                <p><strong>Important:</strong> I'm not a substitute for professional medical care. Always consult healthcare providers for serious concerns.</p>
+            </div>
+            
+            <div class="chat-container" id="chatContainer">
+                <!-- Chat messages will appear here -->
+            </div>
+            
+            <div class="input-container">
+                <input type="text" class="chat-input" id="chatInput" placeholder="💬 Ask Dr. HealthBot anything about your health..." />
+                <button class="send-btn" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const chatInput = document.getElementById('chatInput');
+        
+        // Medical responses database
+        const medicalResponses = {
+            dizziness: {
+                content: `I'm not a doctor, but here's some general information:
+
+Dizziness can be caused by dehydration, standing up too quickly, low blood sugar, inner ear problems, or certain medications.
+
+✅ **Try:**
+• Stay hydrated by drinking water
+• Sit or lie down in a comfortable position
+• Take slow, deep breaths
+• Avoid sudden movements
+
+🚨 **Seek medical help immediately if:**
+• Dizziness is severe or persistent
+• You experience fainting or loss of consciousness
+• You have chest pain, shortness of breath, or confusion
+• You have a fever over 103°F (39.4°C)
+
+Would you like me to ask a few questions to help guide whether you should see a doctor soon?`
+            },
+            headache: {
+                content: `I'm not a doctor, but here's some general information:
+
+Headaches can be caused by stress, dehydration, lack of sleep, eye strain, tension, or certain foods.
+
+✅ **Try:**
+• Drink plenty of water
+• Rest in a quiet, dark room
+• Apply a cold or warm compress to your head/neck
+• Take over-the-counter pain relief if safe for you
+
+🚨 **Seek medical help immediately if:**
+• Sudden, severe headache unlike any you've had
+• Headache with fever, stiff neck, or confusion
+• Headache after a head injury
+• Vision changes or weakness with headache
+
+Would you like me to ask a few questions to help determine if you should see a doctor?`
+            },
+            anxiety: {
+                content: `I'm not a doctor, but here's some general information:
+
+Anxiety and stress are common and can be caused by life changes, work pressure, health concerns, or other factors.
+
+✅ **Try:**
+• Practice deep breathing (4 seconds in, 4 seconds out)
+• Try progressive muscle relaxation
+• Get regular exercise and adequate sleep
+• Limit caffeine and alcohol
+
+🚨 **Seek help immediately if:**
+• You have thoughts of self-harm
+• Panic attacks are frequent or severe
+• Anxiety interferes with daily activities
+• You feel unable to cope
+
+Would you like me to ask about specific anxiety symptoms you're experiencing?`
+            },
+            default: {
+                content: `I'm not a doctor, but I'm here to help with general health information.
+
+For the best guidance on your specific concern, could you tell me more about:
+• What symptoms you're experiencing
+• When they started
+• How severe they are
+
+✅ **General health tips:**
+• Stay hydrated (8 glasses of water daily)
+• Get adequate sleep (7-9 hours)
+• Eat a balanced diet with fruits and vegetables
+• Exercise regularly (30 minutes most days)
+
+🚨 **Seek medical help if you have:**
+• Severe or persistent symptoms
+• Emergency warning signs
+• Concerns about your health
+
+Would you like to be more specific about what health concern you have?`
+            }
+        };
+        
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'assistant-message'}`;
+            messageDiv.innerHTML = content.replace(/\n/g, '<br>');
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        function getResponse(question) {
+            const q = question.toLowerCase();
+            
+            if (q.includes('dizzy') || q.includes('dizziness') || q.includes('lightheaded')) {
+                return medicalResponses.dizziness.content;
+            } else if (q.includes('headache') || q.includes('head pain') || q.includes('migraine')) {
+                return medicalResponses.headache.content;
+            } else if (q.includes('anxiety') || q.includes('anxious') || q.includes('stress') || q.includes('worried') || q.includes('panic')) {
+                return medicalResponses.anxiety.content;
+            } else {
+                return medicalResponses.default.content;
+            }
+        }
+        
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, true);
+            
+            // Clear input
+            chatInput.value = '';
+            
+            // Simulate thinking delay
+            setTimeout(() => {
+                const response = getResponse(message);
+                addMessage(response, false);
+            }, 1000);
+        }
+        
+        // Enter key support
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Add welcome message
+        setTimeout(() => {
+            addMessage("Hello! I'm Dr. HealthBot, your medical health assistant. How can I help you today?", false);
+        }, 500);
+    </script>
+</body>
+</html>

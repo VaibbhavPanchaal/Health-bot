@@ -1,0 +1,57 @@
+redirectsOrigin = "config"
+plugins = []
+headers = []
+
+[dev]
+command = "streamlit run webbot/streamlit_app.py --server.port 8501"
+port = 8501.0
+publish = "webbot"
+
+[functions]
+
+[functions."*"]
+
+[build]
+publish = "/Users/apple/Downloads/web_bot/webbot"
+publishOrigin = "config"
+commandOrigin = "config"
+command = "echo 'Build complete'"
+
+[build.environment]
+PYTHON_VERSION = "3.9"
+
+[build.processing]
+
+[build.processing.css]
+
+[build.processing.html]
+
+[build.processing.images]
+
+[build.processing.js]
+
+[build.services]
+
+[[redirects]]
+from = "/api/*"
+to = "/.netlify/functions/api/:splat"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
+
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
